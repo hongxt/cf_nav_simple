@@ -513,7 +513,7 @@ function importBookmarks(){
         if(h&&sub){walk(sub,h.textContent.trim()||catName);return}
         if(a){
           var url=a.getAttribute("href")||"";
-          if(!/^https?:\/\//i.test(url))return;
+          if(url.indexOf("http://")!==0&&url.indexOf("https://")!==0)return;
           var name=(a.textContent||"").trim()||hostOf(url);
           var cat=catName||"导入的书签";
           if(!groups[cat]){groups[cat]=[];order.push(cat)}
