@@ -296,7 +296,7 @@ dialog{margin:auto;border:0;border-radius:18px;padding:24px;width:min(420px,92vw
 dialog::backdrop{background:rgba(8,20,38,.45)}
 dialog h3{margin-bottom:16px;font-size:16px}
 dialog label{display:block;font-size:12.5px;color:#5b7186;margin:12px 0 5px}
-dialog input[type=text],dialog input[type=url],dialog input[type=password]{width:100%;padding:10px 12px;border:1px solid #cfdce8;border-radius:10px;font-size:14px;outline:0}
+dialog input[type=text],dialog input[type=url],dialog input[type=password],dialog select{width:100%;padding:10px 12px;border:1px solid #cfdce8;border-radius:10px;font-size:14px;outline:0}
 dialog input:focus{border-color:#4a90d9}
 .row{display:flex;gap:10px;margin-top:20px}
 .btn{flex:1;border:0;border-radius:11px;padding:11px;cursor:pointer;font-size:14px;background:#e8eff6;color:#33475e}
@@ -436,6 +436,9 @@ function linkDlg(ci,li){
     +'<label>网址</label><input type="url" id="f_url" placeholder="https://example.com" value="'+esc(l.url)+'">'
     +'<label>名称（留空自动抓取）</label><input type="text" id="f_name" value="'+esc(l.name)+'">'
     +'<label>图标网址（可留空）</label><input type="url" id="f_icon" value="'+esc(l.icon||"")+'">'
+    +'<label>所属分组</label><select id="f_cat">'
+    +state.data.categories.map(function(c,i){return '<option value="'+i+'"'+(i===ci?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")
+    +'</select>'
     +'<label class="chk"><input type="checkbox" id="f_priv" '+(l.private?"checked":"")+'> 私密（仅登录可见）</label>'
     +'<div class="row"><button class="btn" onclick="closeDlg()">取消</button>'
     +'<button class="btn primary" id="f_ok">保存</button></div>');
@@ -450,7 +453,12 @@ function linkDlg(ci,li){
         if(!name)name=j.title||new URL(url).hostname;if(!icon)icon=j.icon||"";}catch(e){}
     }
     var item={id:l.id||uid(),name:name||url,url:url,icon:icon,private:$("f_priv").checked};
-    if(li>=0)state.data.categories[ci].links[li]=item;else state.data.categories[ci].links.push(item);
+    var target=+($("f_cat")?$("f_cat").value:ci);
+    if(li>=0&&target===ci)state.data.categories[ci].links[li]=item;
+    else{
+      if(li>=0)state.data.categories[ci].links.splice(li,1);
+      state.data.categories[target].links.push(item);
+    }
     closeDlg();render();if(await save())toast("已保存");
   };
 }
