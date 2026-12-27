@@ -244,6 +244,8 @@ aside h1{font-size:19px;padding:4px 8px 14px}
 #refreshIcons:hover{background:rgba(255,255,255,.45)}
 #importBtn{border:0;background:transparent;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:12.5px;color:#5f768c;text-align:left}
 #importBtn:hover{background:rgba(255,255,255,.45)}
+#exportBtn{border:0;background:transparent;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:12.5px;color:#5f768c;text-align:left}
+#exportBtn:hover{background:rgba(255,255,255,.45)}
 #refreshIcons:disabled{opacity:.5;cursor:default}
 .delayrow{display:flex;align-items:center;gap:8px;padding:5px 10px;font-size:12.5px;color:#5f768c}
 .delayrow input[type=number]{width:76px;padding:6px 8px;border:0;border-radius:9px;background:rgba(255,255,255,.28);color:#5f768c;font-size:12.5px;outline:0}
@@ -334,6 +336,7 @@ aside{padding-top:62px}
 <button id="refreshIcons">🖼️ 一键拉取所有图标</button>
 <button id="importBtn">📥 导入浏览器书签</button>
 <input type="file" id="importFile" accept=".html,.htm" style="display:none">
+<button id="exportBtn">📤 导出书签</button>
 <div class="delayrow"><span style="white-space:nowrap">悬停延时</span><input type="number" id="hoverDelay" min="0" max="5000" step="50" value="0"><span style="white-space:nowrap">毫秒</span></div>
 </div>
 <div class="spacer"></div>
@@ -560,6 +563,23 @@ function importBookmarks(){
   };
   r.readAsText(f);
 }
+function exportBookmarks(){
+  var now=Math.floor(Date.now()/1000);
+  var out='<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n';
+  state.data.categories.forEach(function(c){
+    out+='    <DT><H3 ADD_DATE="'+now+'" LAST_MODIFIED="'+now+'">'+esc(c.name)+'</H3>\n    <DL><p>\n';
+    c.links.forEach(function(l){
+      out+='        <DT><A HREF="'+esc(l.url)+'" ADD_DATE="'+now+'">'+esc(l.name)+'</A>\n';
+    });
+    out+='    </DL><p>\n';
+  });
+  out+='</DL><p>\n';
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([out],{type:"text/html;charset=utf-8"}));
+  a.download="bookmarks_"+new Date().toISOString().slice(0,10)+".html";
+  a.click();URL.revokeObjectURL(a.href);
+  toast("已导出，可导入 Chrome / Edge / Firefox");
+}
 function initSettings(){
   $("wallRefresh").onclick=function(){
     var grid=$("wallGrid");grid.style.display="grid";grid.innerHTML="";
@@ -586,6 +606,7 @@ function initSettings(){
   $("refreshIcons").onclick=refreshAllIcons;
   $("importBtn").onclick=function(){$("importFile").click()};
   $("importFile").onchange=importBookmarks;
+  $("exportBtn").onclick=exportBookmarks;
   $("hoverDelay").oninput=function(){
     document.documentElement.style.setProperty("--hover-delay",(Number(this.value)||0)+"ms");
   };
