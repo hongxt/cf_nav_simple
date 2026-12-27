@@ -4,6 +4,20 @@
 
 ![界面预览](docs/screenshot.png)
 
+## 在线演示
+
+**https://cf-nav-simple-demo.2656527674.workers.dev**
+
+登录密码：`demo123456`（演示站数据公开，任何人登录后都能改，请勿存重要书签）
+
+| 搜索引擎切换 | 悬停新建书签 |
+|---|---|
+| ![搜索引擎切换](docs/search-engines.png) | ![悬停新建书签](docs/add-bookmark.png) |
+
+| 悬停编辑 / 删除分组 | 左侧管理区 |
+|---|---|
+| ![悬停编辑删除](docs/hover-edit.png) | ![管理区](docs/admin-panel.png) |
+
 ## 特点
 
 - **首页原地增删改**：登录后加号、编辑、删除都在首页完成，不用进任何管理后台或编辑模式

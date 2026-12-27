@@ -285,7 +285,7 @@ aside{padding-top:62px}
 <label class="chk"><input type="checkbox" id="s_lock"> 🔒 锁定壁纸</label>
 <div class="seclabel divider">标签区</div>
 <button id="refreshIcons">🖼️ 一键拉取所有图标</button>
-<div class="delayrow"><span style="white-space:nowrap">悬停延时</span><input type="number" id="hoverDelay" min="0" max="5000" step="50" value="0"><span>毫秒</span></div>
+<div class="delayrow"><span style="white-space:nowrap">悬停延时</span><input type="number" id="hoverDelay" min="0" max="5000" step="50" value="0"><span style="white-space:nowrap">毫秒</span></div>
 </div>
 <div class="spacer"></div>
 <button class="sidebtn" id="authBtn">登录</button>
