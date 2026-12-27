@@ -340,7 +340,15 @@ function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"
 function uid(){return "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function toast(msg){var t=$("toast");t.textContent=msg;t.style.opacity=1;setTimeout(function(){t.style.opacity=0},1800)}
 function favicon(l){if(l.icon)return l.icon;try{return new URL(l.url).origin+"/favicon.ico"}catch(e){return ""}}
-function imgErr(el){var d=document.createElement("div");d.className="letter";d.textContent=el.dataset.letter||"?";el.replaceWith(d)}
+function hostOf(u){try{return new URL(u).hostname}catch(e){return ""}}
+function imgErr(el){
+  if(!el.dataset.tried&&el.dataset.domain){
+    el.dataset.tried="1";
+    el.src="https://www.google.com/s2/favicons?domain="+encodeURIComponent(el.dataset.domain)+"&sz=128";
+    return;
+  }
+  var d=document.createElement("div");d.className="letter";d.textContent=el.dataset.letter||"?";el.replaceWith(d);
+}
 async function load(){
   var r=await fetch("/api/data");var j=await r.json();
   state.data=j.data;state.authed=j.authed;state.needsSetup=j.needsSetup;render();
@@ -383,7 +391,7 @@ function render(){
       sec+='<a class="card" href="'+esc(l.url)+'" target="_blank" rel="noopener" draggable="'+state.authed+'" data-cat="'+ci+'" data-link="'+x.li+'">'
         +(state.authed?'<span class="ops"><button class="op" title="编辑" onclick="event.preventDefault();linkDlg('+ci+","+x.li+')">✎</button>'
           +'<button class="op" title="删除" onclick="event.preventDefault();delLink('+ci+","+x.li+')">🗑</button></span>':"")
-        +'<img src="'+esc(favicon(l))+'" alt="" data-letter="'+esc((l.name||"?").slice(0,1))+'" onerror="imgErr(this)">' 
+        +'<img src="'+esc(favicon(l))+'" alt="" data-letter="'+esc((l.name||"?").slice(0,1))+'" data-domain="'+esc(hostOf(l.url))+'" onerror="imgErr(this)">' 
         +'<div class="nm">'+esc(l.name)+(l.private?' <span class="priv">私密</span>':"")+"</div></a>";
     });
     if(state.authed&&!state.filter)
