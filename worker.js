@@ -414,6 +414,15 @@ function render(){
   if(state.authed&&!state.filter)
     sec+='<section><div class="grid"><button class="addwrap" onclick="catDlg(-1)"><span class="addtile">＋</span><small>添加分类</small></button></div></section>';
 $("sections").innerHTML=sec;bindDrag();
+  $("catRail").innerHTML=d.categories.map(function(c,ci){
+    return '<button data-sec="'+ci+'">'+esc(c.name)+'</button>';
+  }).join("");
+  document.querySelectorAll("#catRail button").forEach(function(b){
+    b.onclick=function(){
+      var el=$("sec"+b.dataset.sec);
+      if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+    };
+  });
 }
 function jump(ci){var el=$("sec"+ci);if(el)el.scrollIntoView({behavior:"smooth"})}
 function openDlg(html){var d=$("dlg");d.innerHTML=html;d.showModal()}
