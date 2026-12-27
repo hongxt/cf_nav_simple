@@ -292,7 +292,7 @@ section{max-width:980px;margin:26px auto 0}
 .addwrap:hover .addtile{background:rgba(255,255,255,.5);transform:translateY(-3px) scale(1.04)}
 .addwrap small{display:block;margin-top:8px;font-size:13px;text-shadow:0 1px 6px rgba(0,10,30,.75)}
 .priv{font-size:10px;color:#b07d2b;background:#fdf0d5;border-radius:6px;padding:1px 5px}
-dialog{border:0;border-radius:18px;padding:24px;width:min(420px,92vw);box-shadow:0 24px 60px rgba(0,20,50,.35)}
+dialog{margin:auto;border:0;border-radius:18px;padding:24px;width:min(420px,92vw);box-shadow:0 24px 60px rgba(0,20,50,.35)}
 dialog::backdrop{background:rgba(8,20,38,.45)}
 dialog h3{margin-bottom:16px;font-size:16px}
 dialog label{display:block;font-size:12.5px;color:#5b7186;margin:12px 0 5px}
@@ -343,7 +343,7 @@ aside{padding-top:62px}
 <button class="sidebtn" id="authBtn">登录</button>
 </aside>
 <main>
-<div class="search"><button id="engineBtn" title="切换搜索引擎"></button><input id="q" placeholder="输入搜索内容" autocomplete="off"><span>/</span><div id="engineMenu"></div></div>
+<div class="search"><button id="engineBtn" title="切换搜索引擎"></button><input id="q" name="nav-search-q" placeholder="输入搜索内容" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')"><span>/</span><div id="engineMenu"></div></div>
 <div id="sections"></div>
 </main>
 </div>
