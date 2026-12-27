@@ -104,6 +104,28 @@ export default {
     const url = new URL(req.url);
     const authed = await isAuthed(req, env);
 
+    if (url.pathname === "/favicon.ico" || url.pathname === "/api/site-icon") {
+      const data = await getData(env);
+      const icon = (data.settings && data.settings.siteIcon) || "";
+      if (icon.startsWith("data:")) {
+        const m = icon.match(/^data:([^;,]+)?(;base64)?,(.*)$/s);
+        if (m) {
+          const body = m[2] ? Uint8Array.from(atob(m[3]), (c) => c.charCodeAt(0)) : decodeURIComponent(m[3]);
+          return new Response(body, { headers: { "content-type": m[1] || "image/png", "cache-control": "public, max-age=3600" } });
+        }
+      }
+      if (/^https?:\/\//.test(icon)) return Response.redirect(icon, 302);
+      return new Response("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>",
+        { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=3600" } });
+    }
+    if (url.pathname === "/api/site-info") {
+      const data = await getData(env);
+      return json({
+        name: (data.settings && data.settings.title) || "个人导航",
+        icon: url.origin + "/favicon.ico",
+        url: url.origin + "/",
+      });
+    }
     if (url.pathname === "/api/data" && req.method === "GET") {
       const data = await getData(env);
       const authSet = !!(await env.NAV_DATA.get("auth"));

@@ -76,6 +76,13 @@ wrangler deploy
 - 代码就两个文件：`worker.js`（后端接口 + 前端页面）和 `wrangler.toml`（部署配置）
 - 改完代码 `wrangler deploy` 即可，几秒上线
 
+## 站点信息接口
+
+方便其他工具拉取本站名字和图标：
+
+- `GET /api/site-info` → `{"name": "站点名字", "icon": "https://你的域名/favicon.ico", "url": "https://你的域名/"}`
+- `GET /favicon.ico` → 当前设置的网站图标（上传图直接返回图片，网址图 302 跳转，未设置返回默认 🧭）
+
 ## 说明
 
 - 单管理员模式，适合个人起始页
