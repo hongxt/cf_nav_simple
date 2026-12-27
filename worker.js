@@ -99,6 +99,9 @@ function validateData(d) {
   return links <= 2000;
 }
 
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
