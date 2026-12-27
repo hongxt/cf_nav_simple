@@ -242,6 +242,8 @@ aside h1{font-size:19px;padding:4px 8px 14px}
 #wallGrid img.sel{border-color:#3b82c4}
 #refreshIcons{border:0;background:transparent;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:12.5px;color:#5f768c;text-align:left}
 #refreshIcons:hover{background:rgba(255,255,255,.45)}
+#importBtn{border:0;background:transparent;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:12.5px;color:#5f768c;text-align:left}
+#importBtn:hover{background:rgba(255,255,255,.45)}
 #refreshIcons:disabled{opacity:.5;cursor:default}
 .delayrow{display:flex;align-items:center;gap:8px;padding:5px 10px;font-size:12.5px;color:#5f768c}
 .delayrow input[type=number]{width:76px;padding:6px 8px;border:0;border-radius:9px;background:rgba(255,255,255,.28);color:#5f768c;font-size:12.5px;outline:0}
@@ -321,6 +323,8 @@ aside{padding-top:62px}
 <label class="chk"><input type="checkbox" id="s_lock"> 🔒 锁定壁纸</label>
 <div class="seclabel divider">标签区</div>
 <button id="refreshIcons">🖼️ 一键拉取所有图标</button>
+<button id="importBtn">📥 导入浏览器书签</button>
+<input type="file" id="importFile" accept=".html,.htm" style="display:none">
 <div class="delayrow"><span style="white-space:nowrap">悬停延时</span><input type="number" id="hoverDelay" min="0" max="5000" step="50" value="0"><span style="white-space:nowrap">毫秒</span></div>
 </div>
 <div class="spacer"></div>
@@ -493,6 +497,51 @@ async function refreshAllIcons(){
   if(await save())toast("图标拉取完成：成功 "+ok+"，失败保留原图标 "+fail);
   btn.disabled=false;btn.textContent="🖼️ 一键拉取所有图标";
 }
+function importBookmarks(){
+  var f=this.files[0];this.value="";if(!f)return;
+  var r=new FileReader();
+  r.onload=async function(){
+    var doc=new DOMParser().parseFromString(r.result,"text/html");
+    var groups={};var order=[];
+    function walk(dl,catName){
+      if(!dl)return;
+      Array.prototype.forEach.call(dl.children,function(dt){
+        if(dt.tagName!=="DT")return;
+        var h=dt.querySelector(":scope > h3");
+        var a=dt.querySelector(":scope > a");
+        var sub=dt.querySelector(":scope > dl");
+        if(h&&sub){walk(sub,h.textContent.trim()||catName);return}
+        if(a){
+          var url=a.getAttribute("href")||"";
+          if(!/^https?:\/\//i.test(url))return;
+          var name=(a.textContent||"").trim()||hostOf(url);
+          var cat=catName||"导入的书签";
+          if(!groups[cat]){groups[cat]=[];order.push(cat)}
+          groups[cat].push({name:name,url:url,icon:"https://www.google.com/s2/favicons?domain="+hostOf(url)+"&sz=128",private:false});
+        }
+        if(sub)walk(sub,catName);
+      });
+    }
+    walk(doc.querySelector("dl"),"");
+    var total=order.reduce(function(n,c){return n+groups[c].length},0);
+    if(!total){toast("没解析到书签，确认选的是浏览器导出的 HTML 文件");return}
+    if(!confirm("解析到 "+order.length+" 个文件夹、"+total+" 个书签，导入并合并到现有分类？（同名文件夹合并，重复网址跳过）"))return;
+    var seen={};
+    state.data.categories.forEach(function(c){c.links.forEach(function(l){seen[l.url]=1})});
+    var added=0,skipped=0;
+    order.forEach(function(catName){
+      var cat=state.data.categories.filter(function(c){return c.name===catName})[0];
+      if(!cat){cat={name:catName,private:false,links:[]};state.data.categories.push(cat)}
+      groups[catName].forEach(function(l){
+        if(seen[l.url]){skipped++;return}
+        seen[l.url]=1;cat.links.push(l);added++;
+      });
+    });
+    render();
+    if(await save())toast("导入完成：新增 "+added+" 个，跳过重复 "+skipped+" 个");
+  };
+  r.readAsText(f);
+}
 function initSettings(){
   $("wallRefresh").onclick=function(){
     var grid=$("wallGrid");grid.style.display="grid";grid.innerHTML="";
@@ -517,6 +566,8 @@ function initSettings(){
   $("s_lock").onchange=saveSettings;
   $("s_wall").onchange=saveSettings;
   $("refreshIcons").onclick=refreshAllIcons;
+  $("importBtn").onclick=function(){$("importFile").click()};
+  $("importFile").onchange=importBookmarks;
   $("hoverDelay").oninput=function(){
     document.documentElement.style.setProperty("--hover-delay",(Number(this.value)||0)+"ms");
   };
