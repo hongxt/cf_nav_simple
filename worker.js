@@ -211,7 +211,7 @@ const PAGE = `<!doctype html>
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1c2733;min-height:100vh;background:#0b1e33 center/cover fixed no-repeat}
 body::before{content:"";position:fixed;inset:0;background:rgba(10,25,45,.18);z-index:0}
 #app{position:relative;z-index:1;display:flex;min-height:100vh}
-aside{width:210px;padding:18px 14px;background:rgba(255,255,255,.72);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:6px;position:fixed;left:0;top:0;height:100vh;overflow:auto;z-index:15;box-shadow:8px 0 30px rgba(0,20,50,.18)}
+aside{width:210px;padding:18px 14px;background:rgba(255,255,255,.72);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:6px;position:fixed;right:0;top:0;height:100vh;overflow:auto;z-index:15;box-shadow:-8px 0 30px rgba(0,20,50,.18)}
 aside h1{font-size:19px;padding:4px 8px 14px}
 .catnav{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;cursor:pointer;font-size:14px;color:#33475e}
 .catnav:hover{background:rgba(255,255,255,.85)}
@@ -302,12 +302,20 @@ dialog input:focus{border-color:#4a90d9}
 .btn.danger{background:#e05252;color:#fff}
 .chk{display:flex;align-items:center;gap:7px;font-size:13px;color:#33475e;margin-top:14px}
 #toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:rgba(20,38,58,.92);color:#fff;padding:10px 20px;border-radius:999px;font-size:13.5px;opacity:0;transition:opacity .25s;z-index:9;pointer-events:none}
-#sideToggle{position:fixed;top:14px;left:14px;z-index:20;width:38px;height:38px;border:0;border-radius:12px;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);cursor:pointer;font-size:17px;color:#33475e;box-shadow:0 4px 16px rgba(0,20,50,.2)}
+#sideToggle{position:fixed;top:14px;right:14px;z-index:20;width:38px;height:38px;border:0;border-radius:12px;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);cursor:pointer;font-size:17px;color:#33475e;box-shadow:0 4px 16px rgba(0,20,50,.2)}
 body.sidebar-hidden aside{display:none}
+#catRail{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:14;display:flex;flex-direction:column;gap:2px;padding:10px 6px;max-height:92vh;overflow:auto}
+#catRail button{border:0;background:transparent;color:#fff;font-size:13px;text-align:left;padding:7px 12px;border-radius:9px;cursor:pointer;text-shadow:0 1px 6px rgba(0,0,0,.65);white-space:nowrap;font-family:inherit}
+#catRail button:hover{background:rgba(255,255,255,.28)}
+#catRail button.active{background:rgba(255,255,255,.4);font-weight:700}
+main{margin-left:76px}
+section{scroll-margin-top:96px}
+@media(max-width:760px){#catRail{display:none}main{margin-left:0}}
 aside{padding-top:62px}
-@media(max-width:760px){aside{position:fixed;z-index:15;left:0;top:0;width:220px;box-shadow:8px 0 30px rgba(0,20,50,.3)}main{padding:64px 16px 50px}.grid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}}
+@media(max-width:760px){aside{position:fixed;z-index:15;right:0;top:0;width:220px;box-shadow:8px 0 30px rgba(0,20,50,.3)}main{padding:64px 16px 50px}.grid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}}
 </style></head><body>
 <button id="sideToggle" title="折叠/展开左侧栏">☰</button>
+<nav id="catRail"></nav>
 <div id="app">
 <aside>
 <div id="settingsPanel" style="display:none">
