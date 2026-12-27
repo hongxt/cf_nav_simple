@@ -205,6 +205,10 @@ aside h1{font-size:19px;padding:4px 8px 14px}
 #settingsPanel .chk:hover{background:rgba(255,255,255,.35)}
 #wallRefresh{border:0;background:transparent;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:12.5px;color:#5f768c;text-align:left}
 #wallRefresh:hover{background:rgba(255,255,255,.45)}
+#wallGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 10px}
+#wallGrid img{width:100%;height:42px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}
+#wallGrid img:hover{border-color:rgba(255,255,255,.9)}
+#wallGrid img.sel{border-color:#3b82c4}
 #refreshIcons{border:0;background:transparent;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:12.5px;color:#5f768c;text-align:left}
 #refreshIcons:hover{background:rgba(255,255,255,.45)}
 #refreshIcons:disabled{opacity:.5;cursor:default}
@@ -280,7 +284,8 @@ aside{padding-top:62px}
 <input type="url" id="s_icon" placeholder="或填图标图片网址">
 <div class="seclabel divider">壁纸区</div>
 <input type="url" id="s_wall" placeholder="壁纸图片网址">
-<button id="wallRefresh">🔄 刷新壁纸</button>
+<button id="wallRefresh">🎲 来一批壁纸</button>
+<div id="wallGrid" style="display:none"></div>
 <label class="chk"><input type="checkbox" id="s_random"> 每次打开随机壁纸</label>
 <label class="chk"><input type="checkbox" id="s_lock"> 🔒 锁定壁纸</label>
 <div class="seclabel divider">标签区</div>
@@ -450,9 +455,24 @@ async function refreshAllIcons(){
   btn.disabled=false;btn.textContent="🖼️ 一键拉取所有图标";
 }
 function initSettings(){
-  $("wallRefresh").onclick=async function(){
-    $("s_wall").value="https://picsum.photos/seed/"+Date.now()+"/1920/1080";
-    await saveSettings();
+  $("wallRefresh").onclick=function(){
+    var grid=$("wallGrid");grid.style.display="grid";grid.innerHTML="";
+    for(var i=0;i<9;i++){
+      (function(){
+        var seed=Date.now()+"_"+Math.random().toString(36).slice(2,8);
+        var img=document.createElement("img");
+        img.src="https://picsum.photos/seed/"+seed+"/300/200";
+        img.title="点击设为壁纸";
+        img.onclick=async function(){
+          $("s_wall").value="https://picsum.photos/seed/"+seed+"/1920/1080";
+          grid.querySelectorAll("img").forEach(function(x){x.classList.remove("sel")});
+          img.classList.add("sel");
+          await saveSettings();
+        };
+        grid.appendChild(img);
+      })();
+    }
+    this.textContent="🎲 换一批";
   };
   $("s_random").onchange=saveSettings;
   $("s_lock").onchange=saveSettings;
