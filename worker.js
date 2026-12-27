@@ -180,7 +180,10 @@ export default {
       } catch { return json({ title: "", icon: new URL("/favicon.ico", target).href }); }
     }
     if (url.pathname === "/" || url.pathname === "/index.html") {
-      return new Response(PAGE, { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
+      const data = await getData(env);
+      const name = escapeHtml((data.settings && data.settings.title) || "个人导航");
+      const html = PAGE.replaceAll("个人导航", name);
+      return new Response(html, { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store" } });
     }
     return new Response("Not found", { status: 404 });
   },
@@ -197,6 +200,9 @@ const PAGE = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>个人导航</title>
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="个人导航">
+<meta property="og:image" content="/favicon.ico">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1c2733;min-height:100vh;background:#0b1e33 center/cover fixed no-repeat}
