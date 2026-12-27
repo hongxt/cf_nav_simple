@@ -705,7 +705,6 @@ $("sideToggle").onclick=function(){
   var hidden=document.body.classList.toggle("sidebar-hidden");
   localStorage.setItem("nav_sidebar",hidden?"hidden":"shown");
 };
-$("q").addEventListener("input",function(){state.filter=this.value.trim().toLowerCase();render()});
 $("q").addEventListener("keydown",function(e){
   if(e.key==="Enter"&&this.value.trim()){
     var eng=ENGINES.filter(function(x){return x.name===curEngine})[0]||ENGINES[0];
