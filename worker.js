@@ -565,17 +565,19 @@ function importBookmarks(){
 }
 function exportBookmarks(){
   var now=Math.floor(Date.now()/1000);
-  var out='<!DOCTYPE NETSCAPE-Bookmark-file-1>\n<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">\n<TITLE>Bookmarks</TITLE>\n<H1>Bookmarks</H1>\n<DL><p>\n';
+  var NL=String.fromCharCode(10);
+  var lines=['<!DOCTYPE NETSCAPE-Bookmark-file-1>','<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">','<TITLE>Bookmarks</TITLE>','<H1>Bookmarks</H1>','<DL><p>'];
   state.data.categories.forEach(function(c){
-    out+='    <DT><H3 ADD_DATE="'+now+'" LAST_MODIFIED="'+now+'">'+esc(c.name)+'</H3>\n    <DL><p>\n';
+    lines.push('    <DT><H3 ADD_DATE="'+now+'" LAST_MODIFIED="'+now+'">'+esc(c.name)+'</H3>');
+    lines.push('    <DL><p>');
     c.links.forEach(function(l){
-      out+='        <DT><A HREF="'+esc(l.url)+'" ADD_DATE="'+now+'">'+esc(l.name)+'</A>\n';
+      lines.push('        <DT><A HREF="'+esc(l.url)+'" ADD_DATE="'+now+'">'+esc(l.name)+'</A>');
     });
-    out+='    </DL><p>\n';
+    lines.push('    </DL><p>');
   });
-  out+='</DL><p>\n';
+  lines.push('</DL><p>');
   var a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([out],{type:"text/html;charset=utf-8"}));
+  a.href=URL.createObjectURL(new Blob([lines.join(NL)+NL],{type:"text/html;charset=utf-8"}));
   a.download="bookmarks_"+new Date().toISOString().slice(0,10)+".html";
   a.click();URL.revokeObjectURL(a.href);
   toast("已导出，可导入 Chrome / Edge / Firefox");
