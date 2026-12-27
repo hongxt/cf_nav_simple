@@ -404,7 +404,7 @@ function render(){
       +'</span><div class="grid">';
     links.forEach(function(x){
       var l=x.l;
-      sec+='<a class="card" href="'+esc(l.url)+'" target="_blank" rel="noopener" draggable="'+state.authed+'" data-cat="'+ci+'" data-link="'+x.li+'">'
+      sec+='<a class="card" href="'+esc(l.url)+'" rel="noopener" draggable="'+state.authed+'" data-cat="'+ci+'" data-link="'+x.li+'">'
         +(state.authed?'<span class="ops"><button class="op" title="编辑" onclick="event.preventDefault();linkDlg('+ci+","+x.li+')">✎</button>'
           +'<button class="op" title="删除" onclick="event.preventDefault();delLink('+ci+","+x.li+')">🗑</button></span>':"")
         +'<img src="'+esc(favicon(l))+'" alt="" data-letter="'+esc((l.name||"?").slice(0,1))+'" data-domain="'+esc(hostOf(l.url))+'" onerror="imgErr(this)">' 
