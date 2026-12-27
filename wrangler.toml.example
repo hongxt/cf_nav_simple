@@ -1,0 +1,13 @@
+name = "cf-nav-simple"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "NAV_DATA"
+id = "在这里填 wrangler kv namespace create NAV_DATA 输出的 id"
+
+# 如需绑定自己的域名，取消下面三行注释并改成你的域名
+# [[routes]]
+# pattern = "nav.example.com"
+# custom_domain = true

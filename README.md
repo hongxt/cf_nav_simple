@@ -1,0 +1,73 @@
+# cf_nav_simple
+
+一个部署在 **Cloudflare Workers + KV** 上的极简个人导航页。单文件、零依赖、零构建，免费额度内运行，不需要服务器。
+
+![界面预览](docs/screenshot.png)
+
+## 特点
+
+- **首页原地增删改**：登录后加号、编辑、删除都在首页完成，不用进任何管理后台或编辑模式
+  - 每个分组末尾悬停显示「＋新建书签」，页面底部悬停显示「＋添加分类」
+  - 书签和分组悬停弹出编辑 / 删除按钮
+  - 悬停延时可在管理区调节（0–5000 毫秒），防误触
+- **桌面图标式布局**：大图标 + 名称，无白框卡片，壁纸全屏打底
+- **吸顶搜索框**：下滑不消失；左侧引擎图标点选切换（百度 / Google / Bing / DuckDuckGo / GitHub / B站 / 知乎），输入先过滤本站书签，回车用所选引擎搜索
+- **左侧管理区**（☰ 折叠，浮层覆盖不挤压右侧），虚线分隔三块：
+  - **介绍区**：网站名字、网站图标（上传图片或填网址，同步为浏览器 favicon）
+  - **壁纸区**：壁纸网址、🔄 随机刷新、每次打开随机、🔒 锁定壁纸
+  - **标签区**：一键拉取所有书签图标（失败保留原图标）、悬停延时设置
+- **自动抓取**：新建书签只填网址，自动抓标题和图标
+- **私密书签 / 私密分类**：仅登录可见，未登录访客只看到公开内容
+- **拖拽排序**：书签可跨分组拖动
+- 登录状态保持 180 天，日常打开即用
+
+## 部署
+
+只需要一个免费的 Cloudflare 账号。
+
+### 方式一：Wrangler 命令行（推荐）
+
+```bash
+git clone https://github.com/hongxt/cf_nav_simple.git
+cd cf_nav_simple
+npm i -g wrangler        # 或用 npx wrangler
+wrangler login
+
+# 1. 创建 KV 命名空间，把输出的 id 填进 wrangler.toml
+wrangler kv namespace create NAV_DATA
+cp wrangler.toml.example wrangler.toml   # 修改其中的 KV id；如需自定义域名取消 routes 注释并改域名
+
+# 2. 设置两个密钥
+#    SETUP_TOKEN：首次初始化用的一次性令牌，自己随便生成一串随机字符
+#    SESSION_SECRET：登录会话签名密钥，同样随机生成
+wrangler secret put SETUP_TOKEN
+wrangler secret put SESSION_SECRET
+
+# 3. 部署
+wrangler deploy
+```
+
+部署完成后打开 `https://你的域名/?setup=你刚设的SETUP_TOKEN`，设置管理员密码即完成初始化（令牌用后失效）。之后直接打开域名，点左下角登录即可。
+
+### 方式二：Cloudflare 控制台手动部署
+
+1. Workers & Pages → 创建 Worker，把 `worker.js` 全部内容粘贴进去部署
+2. 存储和数据库 → KV → 创建命名空间，在 Worker 设置里绑定为 `NAV_DATA`
+3. Worker 设置 → 变量和密钥，添加 `SETUP_TOKEN` 与 `SESSION_SECRET` 两个密钥
+4. 打开 `https://你的域名/?setup=SETUP_TOKEN` 设置管理员密码
+
+## 数据与维护
+
+- 全部数据（分类、书签、设置）是 KV 里的一份 JSON，与代码分离，重新部署不影响数据
+- 代码就两个文件：`worker.js`（后端接口 + 前端页面）和 `wrangler.toml`（部署配置）
+- 改完代码 `wrangler deploy` 即可，几秒上线
+
+## 说明
+
+- 单管理员模式，适合个人起始页
+- 随机壁纸图源为 picsum.photos，可在壁纸区换成任意图片网址并锁定
+- 免费计划额度（Workers 请求、KV 读写）个人使用绰绰有余
+
+## License
+
+MIT
