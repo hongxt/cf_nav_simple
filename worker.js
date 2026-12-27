@@ -269,6 +269,7 @@ main{flex:1;padding:26px 34px 60px;min-width:0}
 .engineitem img{width:20px;height:20px;border-radius:5px;object-fit:contain}
 .engineitem.on{font-weight:700;color:#1c5d9e}
 section{max-width:980px;margin:26px auto 0}
+.pill{cursor:grab}
 .pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.55);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 15px;font-size:14px;font-weight:600;box-shadow:0 4px 14px rgba(0,20,50,.12)}
 .pill .op{width:0;padding:0;overflow:hidden;opacity:0;pointer-events:none;transition:width .15s,opacity .15s}
 .pill:hover .op{width:24px;opacity:1;pointer-events:auto;transition-delay:var(--hover-delay,0ms)}
@@ -386,7 +387,7 @@ function render(){
     var links=c.links.map(function(l,li){return{ l:l,li:li}}).filter(function(x){
       return !state.filter||x.l.name.toLowerCase().includes(state.filter)||x.l.url.toLowerCase().includes(state.filter)});
     if(state.filter&&!links.length)return;
-    sec+='<section id="sec'+ci+'"><span class="pill">'+esc(c.name)
+    sec+='<section id="sec'+ci+'"><span class="pill" draggable="'+state.authed+'" data-cat="'+ci+'" title="'+(state.authed?"拖动可整组上下移动":"")+'">'+esc(c.name)
       +(c.private?' <span class="priv">私密</span>':"")
       +(state.authed?'<button class="op" title="编辑分类" onclick="catDlg('+ci+')">✎</button><button class="op" title="删除分类" onclick="delCat('+ci+')">🗑</button>':"")
       +'</span><div class="grid">';
@@ -620,7 +621,7 @@ function bindDrag(){
       state.data.categories[tci].links.splice(tli,0,item);drag=null;render();await save();
     });
   });
-  document.querySelectorAll(".catnav[draggable=true]").forEach(function(el){
+  document.querySelectorAll(".pill[draggable=true]").forEach(function(el){
     el.addEventListener("dragstart",function(e){drag={type:"cat",ci:+el.dataset.cat};e.dataTransfer.effectAllowed="move"});
     el.addEventListener("dragover",function(e){e.preventDefault()});
     el.addEventListener("drop",async function(e){
