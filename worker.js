@@ -337,6 +337,7 @@ aside{padding-top:62px}
 <button id="importBtn">📥 导入浏览器书签</button>
 <input type="file" id="importFile" accept=".html,.htm" style="display:none">
 <button id="exportBtn">📤 导出书签</button>
+<label class="chk"><input type="checkbox" id="s_newtab"> 新标签页打开书签</label>
 <div class="delayrow"><span style="white-space:nowrap">悬停延时</span><input type="number" id="hoverDelay" min="0" max="5000" step="50" value="0"><span style="white-space:nowrap">毫秒</span></div>
 </div>
 <div class="spacer"></div>
@@ -404,7 +405,7 @@ function render(){
       +'</span><div class="grid">';
     links.forEach(function(x){
       var l=x.l;
-      sec+='<a class="card" href="'+esc(l.url)+'" rel="noopener" draggable="'+state.authed+'" data-cat="'+ci+'" data-link="'+x.li+'">'
+      sec+='<a class="card" href="'+esc(l.url)+'"'+(d.settings.openNewTab?' target="_blank"':"")+' rel="noopener" draggable="'+state.authed+'" data-cat="'+ci+'" data-link="'+x.li+'">'
         +(state.authed?'<span class="ops"><button class="op" title="编辑" onclick="event.preventDefault();linkDlg('+ci+","+x.li+')">✎</button>'
           +'<button class="op" title="删除" onclick="event.preventDefault();delLink('+ci+","+x.li+')">🗑</button></span>':"")
         +'<img src="'+esc(favicon(l))+'" alt="" data-letter="'+esc((l.name||"?").slice(0,1))+'" data-domain="'+esc(hostOf(l.url))+'" onerror="imgErr(this)">' 
@@ -511,13 +512,14 @@ function syncSettingsUI(){
   $("s_random").checked=!!s.wallpaperRandom;
   $("s_lock").checked=!!s.wallpaperLocked;
   $("hoverDelay").value=s.hoverDelay||0;
+  $("s_newtab").checked=!!s.openNewTab;
   $("wallRefresh").disabled=!!s.wallpaperLocked;
   $("s_random").disabled=!!s.wallpaperLocked;
 }
 async function saveSettings(){
   var s=state.data.settings;
   state.data.settings={title:$("s_title").value.trim()||"个人导航",siteIcon:state.pendingIcon!==undefined?state.pendingIcon:(s.siteIcon||""),wallpaper:$("s_wall").value.trim(),
-    searchEngine:s.searchEngine||"",wallpaperRandom:$("s_random").checked,wallpaperLocked:$("s_lock").checked,hoverDelay:Number($("hoverDelay").value)||0};
+    searchEngine:s.searchEngine||"",wallpaperRandom:$("s_random").checked,wallpaperLocked:$("s_lock").checked,hoverDelay:Number($("hoverDelay").value)||0,openNewTab:$("s_newtab").checked};
   state.randomWall=null;state.pendingIcon=undefined;render();
   if(await save())toast("已保存");
 }
@@ -636,6 +638,7 @@ function initSettings(){
     document.documentElement.style.setProperty("--hover-delay",(Number(this.value)||0)+"ms");
   };
   $("hoverDelay").onchange=saveSettings;
+  $("s_newtab").onchange=saveSettings;
   $("s_title").onchange=saveSettings;
   $("s_icon").onchange=function(){state.pendingIcon=$("s_icon").value.trim();saveSettings()};
   $("iconUploadBtn").onclick=function(){$("iconFile").click()};
