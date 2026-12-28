@@ -435,13 +435,16 @@ function linkDlg(ci,li){
   openDlg("<h3>"+(li>=0?"编辑书签":"新建书签")+'</h3>'
     +'<label>网址</label><div style="display:flex;gap:8px"><input type="url" id="f_url" style="flex:1" placeholder="https://example.com" value="'+esc(l.url)+'"><button class="btn" id="f_fetch" type="button">抓取</button></div>'
     +'<label>名称（留空自动抓取）</label><input type="text" id="f_name" value="'+esc(l.name)+'">'
-    +'<label>图标网址（可留空）</label><input type="url" id="f_icon" value="'+esc(l.icon||"")+'">'
+    +'<label>图标网址（可留空）</label><div style="display:flex;gap:8px;align-items:center"><img id="f_icon_preview" src="'+esc(l.icon||"")+'" style="width:38px;height:38px;border-radius:9px;object-fit:cover;background:#eef3f8;flex:none" onerror="this.style.visibility=\'hidden\'" onload="this.style.visibility=\'visible\'"><input type="url" id="f_icon" style="flex:1" value="'+esc(l.icon||"")+'"></div>'
     +'<label>所属分组</label><select id="f_cat">'
     +state.data.categories.map(function(c,i){return '<option value="'+i+'"'+(i===ci?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")
     +'</select>'
     +'<label class="chk"><input type="checkbox" id="f_priv" '+(l.private?"checked":"")+'> 私密（仅登录可见）</label>'
     +'<div class="row"><button class="btn" onclick="closeDlg()">取消</button>'
     +'<button class="btn primary" id="f_ok">保存</button></div>');
+  $("f_icon").addEventListener("input",function(){
+    var p=$("f_icon_preview");p.style.visibility="visible";p.src=this.value.trim();
+  });
   $("f_url").focus();
   $("f_fetch").onclick=async function(){
     var url=$("f_url").value.trim();if(!url)return toast("先填网址");
@@ -450,7 +453,7 @@ function linkDlg(ci,li){
     try{
       var r=await fetch("/api/meta?url="+encodeURIComponent(url));var j=await r.json();
       if(j.title)$("f_name").value=j.title;
-      if(j.icon)$("f_icon").value=j.icon;
+      if(j.icon){$("f_icon").value=j.icon;var p=$("f_icon_preview");p.style.visibility="visible";p.src=j.icon;}
       toast(j.title||j.icon?"已抓取，可修改后保存":"没抓到，自己填吧");
     }catch(e){toast("抓取失败，自己填吧");}
     this.textContent="抓取";this.disabled=false;
