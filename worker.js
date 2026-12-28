@@ -433,7 +433,7 @@ function closeDlg(){$("dlg").close()}
 function linkDlg(ci,li){
   var l=li>=0?state.data.categories[ci].links[li]:{name:"",url:"",icon:"",private:false};
   openDlg("<h3>"+(li>=0?"编辑书签":"新建书签")+'</h3>'
-    +'<label>网址</label><input type="url" id="f_url" placeholder="https://example.com" value="'+esc(l.url)+'">'
+    +'<label>网址</label><div style="display:flex;gap:8px"><input type="url" id="f_url" style="flex:1" placeholder="https://example.com" value="'+esc(l.url)+'"><button class="btn" id="f_fetch" type="button">抓取</button></div>'
     +'<label>名称（留空自动抓取）</label><input type="text" id="f_name" value="'+esc(l.name)+'">'
     +'<label>图标网址（可留空）</label><input type="url" id="f_icon" value="'+esc(l.icon||"")+'">'
     +'<label>所属分组</label><select id="f_cat">'
@@ -443,6 +443,18 @@ function linkDlg(ci,li){
     +'<div class="row"><button class="btn" onclick="closeDlg()">取消</button>'
     +'<button class="btn primary" id="f_ok">保存</button></div>');
   $("f_url").focus();
+  $("f_fetch").onclick=async function(){
+    var url=$("f_url").value.trim();if(!url)return toast("先填网址");
+    if(url.indexOf("http://")!==0&&url.indexOf("https://")!==0)url="https://"+url;
+    this.textContent="抓取中…";this.disabled=true;
+    try{
+      var r=await fetch("/api/meta?url="+encodeURIComponent(url));var j=await r.json();
+      if(j.title)$("f_name").value=j.title;
+      if(j.icon)$("f_icon").value=j.icon;
+      toast(j.title||j.icon?"已抓取，可修改后保存":"没抓到，自己填吧");
+    }catch(e){toast("抓取失败，自己填吧");}
+    this.textContent="抓取";this.disabled=false;
+  };
   $("f_ok").onclick=async function(){
     var url=$("f_url").value.trim();if(!url)return toast("先填网址");
     if(!/^https?:\\/\\//i.test(url))url="https://"+url;
